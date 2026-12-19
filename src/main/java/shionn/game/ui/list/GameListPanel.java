@@ -5,13 +5,18 @@ import java.awt.Font;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.Insets;
+import java.awt.Point;
 import java.awt.event.ComponentAdapter;
 import java.awt.event.ComponentEvent;
+import java.awt.event.KeyAdapter;
+import java.awt.event.KeyEvent;
 
 import javax.swing.JLabel;
 import javax.swing.JPanel;
+import javax.swing.JScrollPane;
 import javax.swing.JSeparator;
 import javax.swing.SwingConstants;
+import javax.swing.SwingUtilities;
 
 import shionn.game.games.Engine;
 import shionn.game.games.Game;
@@ -22,8 +27,19 @@ public class GameListPanel extends JPanel {
 	public GameListPanel(Engine engine) {
 		// buildWithGrid(engine);
 		buildWithGridMapLayout(engine);
+		setFocusable(true);
+		requestFocusInWindow();
+		addKeyListener(new KeyAdapter() {
+			@Override
+			public void keyPressed(KeyEvent e) {
+				char key = e.getKeyChar();
+				if (Character.isLetter(key)) {
+					char letter = Character.toUpperCase(key);
+					scrollToLetter(Character.toString(letter));
+				}
+			}
+		});
 	}
-
 
 	private void buildWithGridMapLayout(Engine engine) {
 		GridBagLayout layout = new GridBagLayout();
@@ -124,31 +140,19 @@ public class GameListPanel extends JPanel {
 		repaint();
 	}
 
-//	private void buildWithGrid(Engine engine) {
-//		setLayout(new BoxLayout(this, BoxLayout.Y_AXIS));
-//		JLabel label = null;
-//		JPanel gamePanel = new JPanel();
-//		for (Game game : engine.getGames()) {
-//			if (label == null || !label.getText().equals(game.getLetter())) {
-//				label = new JLabel(game.getLetter(), SwingConstants.LEFT);
-//				label.setBorder(BorderFactory.createEmptyBorder(5, 50, 0, 10));
-//				label.setFont(label.getFont().deriveFont(Font.BOLD, 24));
-//				add(label);
-//				JSeparator separator = new JSeparator(SwingConstants.HORIZONTAL);
-//				separator.setBorder(BorderFactory.createEmptyBorder(0, 10, 5, 10));
-//				add(separator);
-//
-//				gamePanel = new JPanel();
-//				FlowLayout layout = new FlowLayout();
-//				gamePanel.setLayout(layout);
-////				gamePanel.setLayout(new BoxLayout(gamePanel, BoxLayout.X_AXIS));
-//				add(gamePanel);
-//			}
-//			GameThumbnailPanel panel = new GameThumbnailPanel(engine, game);
-//			panel.setBorder(BorderFactory.createEmptyBorder(5, 10, 5, 10));
-//			gamePanel.add(panel);
-//
-//		}
-//	}
+	private void scrollToLetter(String letter) {
+		for (Component comp : getComponents()) {
+			if (comp instanceof JLabel label && label.getText().equals(letter)) {
+				JScrollPane scrollPane = (JScrollPane) getParent().getParent();
+				Component view = scrollPane.getViewport().getView();
+				Point pt = SwingUtilities.convertPoint(label.getParent(), label.getLocation(), view);
+				pt.y = Math.min(pt.y, Math.max(0, view.getHeight() - scrollPane.getViewport().getHeight()));
+				scrollPane.getViewport().setViewPosition(pt);
+				revalidate();
+				repaint();
+			}
+		}
+
+	}
 
 }

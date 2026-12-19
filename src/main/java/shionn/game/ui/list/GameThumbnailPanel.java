@@ -98,6 +98,7 @@ public class GameThumbnailPanel extends JPanel {
 				parent.revalidate();
 				parent.repaint();
 				e.consume();
+				getParent().requestFocusInWindow();
 			}
 		});
 
